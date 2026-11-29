@@ -12,6 +12,9 @@
 
 ### Fixed
 
+- Fix some integers with 20 or more digits being parsed as a small wrong `Int`
+  instead of raising an overflow error or returning `Intlit`. (#210, @Atlas07)
+
 ### Removed
 
 ### Security
