@@ -63,6 +63,40 @@ let from_string_fail_large_int () =
     (* 2^62 + 1 *)
     (parse_basic "4611686018427387905")
 
+let from_string_fail_wrapping_int () =
+  Alcotest.check_raises "Too large integer that wraps to 1"
+    (* TODO: this location wrong, shouldn't be negative *)
+    (Yojson.Json_error
+       "Line 1, bytes -1-20:\nInt overflow '46116860184273879041'")
+    (* 2^62 followed by the digit 1 *)
+    (parse_basic "46116860184273879041")
+
+let from_string_fail_wrapping_negative_int () =
+  Alcotest.check_raises "Too small integer that wraps to -11"
+    (* TODO: this location wrong, shouldn't be negative *)
+    (Yojson.Json_error
+       "Line 1, bytes -1-21:\nInt overflow '-46116860184273879051'")
+    (* -(2^62 + 1) followed by the digit 1 *)
+    (parse_basic "-46116860184273879051")
+
+let from_string_wrapping_int_is_intlit () =
+  [ "46116860184273879041"; "-46116860184273879051"; "461168601842738790400" ]
+  |> List.iter (fun s ->
+         Alcotest.(check Testable.yojson)
+           __LOC__ (`Intlit s)
+           (Yojson.Safe.from_string s))
+
+let from_string_int_limits () =
+  [ max_int; min_int ]
+  |> List.iter (fun n ->
+         let s = string_of_int n in
+         Alcotest.(check Testable.yojson)
+           __LOC__ (`Int n)
+           (Yojson.Safe.from_string s);
+         Alcotest.(check Testable.yojson)
+           __LOC__ (`Int n)
+           (Yojson.Basic.from_string s :> Yojson.Safe.t))
+
 let from_string_fail_escaped_char () =
   Alcotest.check_raises "Invalid escape sequence"
     (Yojson.Json_error "Line 1, bytes 2-4:\nInvalid escape sequence 'a\"'")
@@ -130,6 +164,14 @@ let single_json =
       `Quick,
       from_string_fail_unstarted_object );
     ("from_string_fail_large_int", `Quick, from_string_fail_large_int);
+    ("from_string_fail_wrapping_int", `Quick, from_string_fail_wrapping_int);
+    ( "from_string_fail_wrapping_negative_int",
+      `Quick,
+      from_string_fail_wrapping_negative_int );
+    ( "from_string_wrapping_int_is_intlit",
+      `Quick,
+      from_string_wrapping_int_is_intlit );
+    ("from_string_int_limits", `Quick, from_string_int_limits);
     ("from_string_fail_escaped_char", `Quick, from_string_fail_escaped_char);
     ("from_file", `Quick, from_file);
     ("unquoted_from_string", `Quick, unquoted_from_string);
