@@ -154,11 +154,10 @@ let write_float ob x =
     FP_nan ->
       Common.json_error "NaN value not allowed in standard JSON"
   | FP_infinite ->
-      Common.json_error
-        (if x > 0. then
-           "Infinity value not allowed in standard JSON"
-         else
-           "-Infinity value not allowed in standard JSON")
+      (* Issue #204: the reader accepts 1e999 (float_of_string returns infinity),
+         so the writer must not crash on it — degrade gracefully by writing
+         the literal, as the unsafe writer does. *)
+      Buffer.add_string ob (if x > 0. then "Infinity" else "-Infinity")
   | _ ->
       let s1 = Printf.sprintf "%.16g" x in
       let s =
