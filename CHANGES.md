@@ -4,6 +4,11 @@
 
 ### Changed
 
+- The std writer no longer raises an error on `Float(infinity)` produced by
+  overflow during parsing (e.g. `1e999`). It now writes `Infinity`/`-Infinity`
+  as the unsafe writer does, restoring the roundtrip property. NaN still
+  raises. (#204, @nol0gin)
+
 - Use `ocamllex -ml`, and `~with_positions:false` in `Lexing.from_string` and
   `Lexing.from_channel`. This reduces total parsing time (measured in
   `Yojson.Safe.from_string`). (#208, @ferminr)
