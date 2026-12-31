@@ -64,15 +64,11 @@
     let s = lexbuf.lex_buffer in
     let n = ref 0 in
     for i = start to stop - 1 do
-      if !n >= max10 then
-        raise Int_overflow
-      else
-        n := 10 * !n + dec (Bytes.get s i)
+      if !n >= max10 then raise Int_overflow;
+      n := 10 * !n + dec (Bytes.get s i);
+      if !n < 0 then raise Int_overflow
     done;
-    if !n < 0 then
-      raise Int_overflow
-    else
-      !n
+    !n
 
   let make_positive_int v lexbuf =
     #ifdef INT
@@ -91,15 +87,11 @@
     let s = lexbuf.lex_buffer in
     let n = ref 0 in
     for i = start to stop - 1 do
-      if !n <= min10 then
-        raise Int_overflow
-      else
-        n := 10 * !n - dec (Bytes.get s i)
+      if !n <= min10 then raise Int_overflow;
+      n := 10 * !n - dec (Bytes.get s i);
+      if !n > 0 then raise Int_overflow
     done;
-    if !n > 0 then
-      raise Int_overflow
-    else
-      !n
+    !n
 
   let make_negative_int v lexbuf =
     #ifdef INT
