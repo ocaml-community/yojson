@@ -93,9 +93,9 @@ let from_string_int_limits () =
          Alcotest.(check Testable.yojson)
            __LOC__ (`Int n)
            (Yojson.Safe.from_string s);
-         Alcotest.(check Testable.yojson)
+         Alcotest.(check Testable.Basic.yojson)
            __LOC__ (`Int n)
-           (Yojson.Basic.from_string s :> Yojson.Safe.t))
+           (Yojson.Basic.from_string s))
 
 let from_string_fail_escaped_char () =
   Alcotest.check_raises "Invalid escape sequence"
